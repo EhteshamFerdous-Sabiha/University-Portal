@@ -1,0 +1,77 @@
+@model DbExample.Data.Entities.OfferedCourse
+
+@{
+    ViewData["Title"] = "Offer Course & Section";
+}
+
+<div class="max-w-2xl mx-auto">
+    <a asp-action="OfferedCourses" class="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline mb-6">
+        ← Back to Offered Courses
+    </a>
+
+    <div class="card-tw">
+        <h2 class="text-2xl font-bold text-blue-900 mb-6">➕ Offer New Course &amp; Section</h2>
+
+        <form asp-action="CreateOfferedCourse" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="val-summary"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label asp-for="SemesterId" class="form-label-tw">Semester <span class="text-rose-500">*</span></label>
+                    <select asp-for="SemesterId" asp-items="ViewBag.Semesters" class="form-input-tw" required>
+                        <option value="">-- Select Semester --</option>
+                    </select>
+                    <span asp-validation-for="SemesterId" class="validation-msg"></span>
+                </div>
+
+                <div>
+                    <label asp-for="CourseId" class="form-label-tw">Course <span class="text-rose-500">*</span></label>
+                    <select asp-for="CourseId" asp-items="ViewBag.Courses" class="form-input-tw" required>
+                        <option value="">-- Select Course --</option>
+                    </select>
+                    <span asp-validation-for="CourseId" class="validation-msg"></span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label asp-for="SectionName" class="form-label-tw">Section Name <span class="text-rose-500">*</span></label>
+                    <input asp-for="SectionName" class="form-input-tw uppercase font-bold" placeholder="e.g. A, B, C, D" required />
+                    <span asp-validation-for="SectionName" class="validation-msg"></span>
+                    <p class="text-[11px] text-gray-400 mt-1">e.g., Section A, Section B</p>
+                </div>
+
+                <div>
+                    <label asp-for="Capacity" class="form-label-tw">Student Capacity <span class="text-rose-500">*</span></label>
+                    <input asp-for="Capacity" type="number" min="1" max="100" class="form-input-tw" required />
+                    <span asp-validation-for="Capacity" class="validation-msg"></span>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="FacultyMemberId" class="form-label-tw">Instructor / Faculty Member</label>
+                <select asp-for="FacultyMemberId" asp-items="ViewBag.Faculties" class="form-input-tw">
+                    <option value="">-- To Be Assigned (TBA) --</option>
+                </select>
+                <span asp-validation-for="FacultyMemberId" class="validation-msg"></span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <div>
+                    <label asp-for="StartTime" class="form-label-tw">Class Start Time <span class="text-rose-500">*</span></label>
+                    <input asp-for="StartTime" type="time" class="form-input-tw" required />
+                </div>
+                <div>
+                    <label asp-for="EndTime" class="form-label-tw">Class End Time <span class="text-rose-500">*</span></label>
+                    <input asp-for="EndTime" type="time" class="form-input-tw" required />
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button type="submit" class="btn-success-tw">💾 Save Course Offering</button>
+                <a asp-action="OfferedCourses" class="btn-secondary-tw">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,303 @@
+@model DbExample.Models.StudentRegistrationViewModel
+
+@{
+    ViewData["Title"] = "Student Course Registration";
+}
+
+<!-- Header -->
+<div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-800 rounded-3xl p-6 sm:p-8 text-white shadow-xl mb-6">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+            <div class="inline-flex items-center gap-2 bg-amber-400/20 text-amber-300 border border-amber-300/30 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2">
+                🎓 AIUB Online Registration System
+            </div>
+            <h1 class="text-3xl font-extrabold tracking-tight">Student Course Registration</h1>
+            <p class="text-blue-200 text-xs sm:text-sm mt-1">Select sections, view student counts, and register for courses.</p>
+        </div>
+
+        <!-- Registered Summary Badge & View Details Button -->
+        <div class="bg-white/10 backdrop-blur-sm border border-white/20 p-4 rounded-2xl flex flex-col sm:flex-row items-center gap-4 flex-shrink-0">
+            <div class="text-center sm:text-left">
+                <div class="text-xs text-blue-200 uppercase font-medium">Enrolled Courses</div>
+                <div class="text-2xl font-black text-amber-400">
+                    @Model.CurrentRegisteredCourses.Count
+                    <span class="text-xs font-normal text-white">(@Model.TotalCreditsEnrolled Credits)</span>
+                </div>
+            </div>
+
+            @if (Model.Student != null && Model.Semester != null)
+            {
+                <a asp-action="RegisteredCourses"
+                   asp-route-studentId="@Model.SelectedStudentId"
+                   asp-route-semesterId="@Model.SelectedSemesterId"
+                   class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-md transition">
+                    👁 View Registered Courses
+                </a>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Alerts -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert-success mb-6 flex items-center gap-2">
+        ✅ <span>@TempData["Success"]</span>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert-error mb-6 flex items-center gap-2">
+        ❌ <span>@TempData["Error"]</span>
+    </div>
+}
+
+<!-- Student & Semester Selection Bar -->
+<div class="card-tw mb-6">
+    <form method="get" asp-action="Register" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+        <div class="sm:col-span-5">
+            <label class="form-label-tw">Select Student</label>
+            <select name="studentId" class="form-input-tw" onchange="this.form.submit()">
+                @foreach (var s in Model.AllStudents)
+                {
+                    <option value="@s.StudentId" selected="@(s.StudentId == Model.SelectedStudentId)">
+                        @s.StudentName (@s.StudentNo)
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="sm:col-span-5">
+            <label class="form-label-tw">Select Semester</label>
+            <select name="semesterId" class="form-input-tw" onchange="this.form.submit()">
+                @foreach (var sem in Model.AllSemesters)
+                {
+                    <option value="@sem.SemesterId" selected="@(sem.SemesterId == Model.SelectedSemesterId)">
+                        @sem.semesterName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="sm:col-span-2">
+            <button type="submit" class="btn-primary-tw w-full justify-center">
+                🔄 Load
+            </button>
+        </div>
+    </form>
+
+    <!-- Student details strip -->
+    @if (Model.Student != null)
+    {
+        <div class="mt-4 pt-4 border-t border-gray-100 flex flex-wrap gap-4 text-xs text-gray-600">
+            <span>👤 <strong>Student:</strong> @Model.Student.StudentName</span>
+            <span>🆔 <strong>ID:</strong> @Model.Student.StudentNo</span>
+            <span>🎓 <strong>Program:</strong> @(Model.Student.Program?.ProgramName ?? "Undergraduate")</span>
+            <span>📧 <strong>Email:</strong> @Model.Student.Email</span>
+        </div>
+    }
+</div>
+
+<!-- CURRENTLY ENROLLED SECTIONS STRIP (Quick View) -->
+@if (Model.CurrentRegisteredCourses.Any())
+{
+    <div class="mb-6 bg-blue-50 border border-blue-200 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
+                <span>📋</span> My Registered Courses in this Semester (@Model.CurrentRegisteredCourses.Count)
+                <span class="text-blue-600 font-semibold">(@Model.TotalCreditsEnrolled.ToString("0.#") Credits)</span>
+            </h3>
+            <div class="flex items-center gap-2">
+                <a asp-action="RegisteredCourses"
+                   asp-route-studentId="@Model.SelectedStudentId"
+                   asp-route-semesterId="@Model.SelectedSemesterId"
+                   class="inline-flex items-center gap-1 px-3 py-1 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold shadow-sm transition">
+                    Review &amp; Submit for Payment &rarr;
+                </a>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            @foreach (var rc in Model.CurrentRegisteredCourses)
+            {
+                <div class="inline-flex items-center gap-2 bg-white border border-blue-300 px-3 py-1.5 rounded-lg text-xs shadow-sm">
+                    <span class="font-bold text-blue-900">@rc.OfferedCourse?.Course?.Code</span>
+                    <span class="bg-indigo-100 text-indigo-800 font-bold px-1.5 py-0.5 rounded text-[10px]">
+                        Sec @rc.OfferedCourse?.SectionName
+                    </span>
+                    <span class="text-gray-500">(@rc.OfferedCourse?.Course?.CreditHours Cr)</span>
+
+                    <!-- Drop Form -->
+                    <form asp-action="DropSection" method="post" class="inline" onsubmit="return confirm('Drop this course section?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="studentId" value="@Model.SelectedStudentId" />
+                        <input type="hidden" name="semesterId" value="@Model.SelectedSemesterId" />
+                        <input type="hidden" name="registrationCourseId" value="@rc.RegistrationCourseId" />
+                        <button type="submit" class="text-rose-500 hover:text-rose-700 font-bold ml-1 text-sm" title="Drop Course">&times;</button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<!-- OFFERED COURSES TABLE (Showing Sections + Registered Student Count) -->
+<div class="card-tw p-0 overflow-hidden">
+    <div class="p-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h2 class="text-lg font-bold text-blue-900">Available Offered Courses</h2>
+            <p class="text-xs text-gray-500">Select a section and click Add Section to enroll.</p>
+        </div>
+        <div class="relative w-full sm:w-64">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
+            <input type="text" id="filterInput" oninput="filterOfferings()" placeholder="Filter course or section..."
+                   class="form-input-tw pl-8 text-xs" />
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-left" id="offeringsTable">
+            <thead class="bg-blue-900 text-white text-xs uppercase font-semibold">
+                <tr>
+                    <th class="table-th text-white">Course Code</th>
+                    <th class="table-th text-white">Course Title</th>
+                    <th class="table-th text-white text-center">Cr</th>
+                    <th class="table-th text-white">Section</th>
+                    <th class="table-th text-white">Class Time</th>
+                    <th class="table-th text-white">Instructor</th>
+                    <th class="table-th text-white text-center">Student Count (Registered / Capacity)</th>
+                    <th class="table-th text-white text-center">Status</th>
+                    <th class="table-th text-white text-center">Action</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100 text-sm" id="offeringsBody">
+                @foreach (var oc in Model.OfferedCourses)
+                {
+                    bool isFull = oc.RegisteredCount >= oc.Capacity;
+                    int pct = oc.Capacity > 0 ? (oc.RegisteredCount * 100 / oc.Capacity) : 0;
+
+                    <tr class="offering-row hover:bg-blue-50/60 transition-colors"
+                        data-code="@oc.CourseCode.ToLower()"
+                        data-title="@oc.CourseTitle.ToLower()"
+                        data-section="@oc.SectionName.ToLower()">
+
+                        <!-- Code -->
+                        <td class="table-td font-mono font-bold text-blue-700">@oc.CourseCode</td>
+
+                        <!-- Title -->
+                        <td class="table-td font-semibold text-slate-800">@oc.CourseTitle</td>
+
+                        <!-- Credits -->
+                        <td class="table-td text-center font-bold">@oc.CreditHours.ToString("0.#")</td>
+
+                        <!-- Section Name -->
+                        <td class="table-td">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-900 font-black text-xs">
+                                Section @oc.SectionName
+                            </span>
+                        </td>
+
+                        <!-- Time -->
+                        <td class="table-td text-xs text-gray-600">
+                            🕒 @oc.StartTime.ToString("hh:mm tt") - @oc.EndTime.ToString("hh:mm tt")
+                        </td>
+
+                        <!-- Instructor -->
+                        <td class="table-td text-xs text-gray-700 font-medium">
+                            👨‍🏫 @oc.FacultyName
+                        </td>
+
+                        <!-- Student Count / Registered vs Capacity (REQUESTED FEATURE) -->
+                        <td class="table-td text-center">
+                            <div class="inline-flex flex-col items-center">
+                                <span class="font-bold text-xs @(isFull ? "text-rose-600" : "text-emerald-700")">
+                                    @oc.RegisteredCount / @oc.Capacity students
+                                </span>
+                                <div class="w-24 bg-gray-200 rounded-full h-1.5 mt-1 overflow-hidden">
+                                    <div class="h-1.5 rounded-full @(isFull ? "bg-rose-500" : "bg-emerald-500")" style="width: @pct%"></div>
+                                </div>
+                                <span class="text-[10px] text-gray-400 mt-0.5">
+                                    @(isFull ? "No seats left" : $"{oc.AvailableSeats} seat(s) available")
+                                </span>
+                            </div>
+                        </td>
+
+                        <!-- Status Badge -->
+                        <td class="table-td text-center">
+                            @if (oc.IsRegisteredByCurrentStudent)
+                            {
+                                <span class="inline-flex items-center gap-1 rounded-full bg-blue-100 text-blue-800 px-2.5 py-0.5 text-xs font-bold">
+                                    ✓ Enrolled
+                                </span>
+                            }
+                            else if (isFull)
+                            {
+                                <span class="inline-flex rounded-full bg-rose-100 text-rose-700 px-2.5 py-0.5 text-xs font-bold">
+                                    Closed / Full
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="inline-flex rounded-full bg-emerald-100 text-emerald-700 px-2.5 py-0.5 text-xs font-bold">
+                                    Open
+                                </span>
+                            }
+                        </td>
+
+                        <!-- Action: Add Section Button -->
+                        <td class="table-td text-center">
+                            @if (oc.IsRegisteredByCurrentStudent)
+                            {
+                                <span class="text-xs text-blue-600 font-bold">Already Added</span>
+                            }
+                            else if (isFull)
+                            {
+                                <button type="button" disabled class="px-3 py-1.5 rounded-lg bg-gray-200 text-gray-400 text-xs font-semibold cursor-not-allowed">
+                                    Full
+                                </button>
+                            }
+                            else
+                            {
+                                <form asp-action="EnrollSection" method="post" class="inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="studentId" value="@Model.SelectedStudentId" />
+                                    <input type="hidden" name="semesterId" value="@Model.SelectedSemesterId" />
+                                    <input type="hidden" name="offeringId" value="@oc.OfferedCourseId" />
+                                    <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
+                                        ＋ Add Section
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+
+                @if (!Model.OfferedCourses.Any())
+                {
+                    <tr>
+                        <td colspan="9" class="text-center py-16 text-gray-400">
+                            <div class="text-5xl mb-2">📚</div>
+                            No courses offered for this semester yet.
+                            <div class="mt-2">
+                                <a asp-action="CreateOfferedCourse" class="text-blue-600 font-semibold underline">Offer courses as Admin</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function filterOfferings() {
+        const q = (document.getElementById('filterInput')?.value || '').toLowerCase().trim();
+        document.querySelectorAll('.offering-row').forEach(row => {
+            const code = row.dataset.code || '';
+            const title = row.dataset.title || '';
+            const sec = row.dataset.section || '';
+            const match = !q || code.includes(q) || title.includes(q) || sec.includes(q);
+            row.classList.toggle('hidden', !match);
+        });
+    }
+</script>
