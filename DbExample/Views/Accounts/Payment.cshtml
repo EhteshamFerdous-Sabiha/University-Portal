@@ -1,0 +1,232 @@
+@model DbExample.Models.PaymentViewModel
+
+@{
+    ViewData["Title"] = "Student Payment";
+    var banks = new[] { "Dutch-Bangla Bank (DBBL)",
+    "BRAC Bank", 
+    "City Bank",
+    "Islami Bank",
+    "Eastern Bank (EBL)", 
+    "Online / Card Payment" };
+}
+
+<div class="max-w-4xl mx-auto py-2">
+
+  
+    <div class="mb-4">
+        <a asp-controller="Registration" asp-action="RegisteredCourses"
+           asp-route-studentId="@Model.Student?.StudentId"
+           asp-route-semesterId="@Model.Semester?.SemesterId"
+           class="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-800 transition">
+            &larr; Back to Registration Slip
+        </a>
+    </div>
+
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert-success mb-4 flex items-center gap-2"> <span>@TempData["Success"]</span></div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert-error mb-4 flex items-center gap-2">❌ <span>@TempData["Error"]</span></div>
+    }
+
+    <!-- Header Card -->
+    <div class="bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-800 rounded-3xl p-6 sm:p-8 text-white shadow-xl mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-1.5 bg-emerald-400/20 text-emerald-300 border border-emerald-300/30 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2">
+                    ✅ Accounts Approved — Payment Unlocked
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Semester Payment</h1>
+                <p class="text-blue-200 text-xs sm:text-sm mt-1">
+                    @Model.Semester?.semesterName &nbsp;·&nbsp; @Model.CourseCount course(s) &nbsp;·&nbsp; @Model.TotalCredits.ToString("0.#") Credits
+                </p>
+            </div>
+            <div class="bg-white/10 border border-white/20 px-5 py-3 rounded-2xl text-center flex-shrink-0">
+                <div class="text-xs uppercase text-blue-200 font-medium">Total Due</div>
+                <div class="text-3xl font-black text-amber-400">৳ @Model.TotalAmount.ToString("N0")</div>
+                <div class="text-[10px] text-emerald-300 font-bold uppercase">3 Installments</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Info -->
+    @if (Model.Student != null)
+    {
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm mb-6">
+            <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">👤 Student Details</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <div class="bg-slate-50 p-3 rounded-xl">
+                    <span class="block text-xs text-slate-400 font-medium">Name</span>
+                    <span class="font-bold text-slate-800">@Model.Student.StudentName</span>
+                </div>
+                <div class="bg-slate-50 p-3 rounded-xl">
+                    <span class="block text-xs text-slate-400 font-medium">Student ID</span>
+                    <span class="font-bold text-blue-700 font-mono">@Model.Student.StudentNo</span>
+                </div>
+                <div class="bg-slate-50 p-3 rounded-xl">
+                    <span class="block text-xs text-slate-400 font-medium">Program</span>
+                    <span class="font-semibold text-slate-700 text-xs">@(Model.Student.Program?.ProgramName ?? "—")</span>
+                </div>
+                <div class="bg-slate-50 p-3 rounded-xl">
+                    <span class="block text-xs text-slate-400 font-medium">Email</span>
+                    <span class="text-slate-600 text-xs break-all">@Model.Student.Email</span>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Installments Table -->
+    <div class="card-tw p-0 overflow-hidden shadow-sm mb-6">
+        <div class="p-5 border-b border-gray-100">
+            <h2 class="text-lg font-bold text-blue-900">💳 Installment Payment Schedule</h2>
+            <p class="text-xs text-gray-500 mt-0.5">Pay each installment by the due date. Click "Pay Now" to record payment.</p>
+        </div>
+
+        <div class="divide-y divide-gray-100">
+            @{ int installNo = 1; }
+            @foreach (var bill in Model.Installments)
+            {
+                var paid = Model.ExistingPayments.FirstOrDefault(p => p.BillId == bill.BillId && p.PaymentStatus == "Paid");
+                bool isPaid = paid != null;
+
+                <div class="p-5 @(isPaid ? "bg-emerald-50/50" : "bg-white") transition-colors">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+
+                        <!-- Left: installment info -->
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-lg flex-shrink-0
+                                        @(isPaid ? "bg-emerald-100 text-emerald-700" : "bg-blue-100 text-blue-700")">
+                                @(isPaid ? "✓" : installNo.ToString())
+                            </div>
+                            <div>
+                                <div class="font-bold text-slate-800">@bill.PaymentOption</div>
+                                <div class="text-xs text-gray-500">Due: @bill.Paymentdate.ToString("dd MMM yyyy")</div>
+                                @if (isPaid)
+                                {
+                                    <div class="text-xs text-emerald-600 font-semibold mt-0.5">
+                                        Paid via @paid!.Bank &nbsp;·&nbsp; Ref: @paid!.TransactionRef
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                      
+                        <div class="flex items-center gap-4 flex-shrink-0">
+                            <div class="text-right">
+                                <div class="text-xs text-gray-400 font-medium">Amount</div>
+                                <div class="text-2xl font-black @(isPaid ? "text-emerald-600" : "text-blue-700")">
+                                    ৳ @bill.TotalAmount.ToString("N0")
+                                </div>
+                            </div>
+
+                            @if (isPaid)
+                            {
+                                <span class="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-emerald-100 text-emerald-700 font-bold text-sm">
+                                    ✅ Paid
+                                </span>
+                            }
+                            else
+                            {
+                                <!-- Pay Now Modal Trigger -->
+                                <button type="button"
+                                        onclick="openPayModal(@bill.BillId, '@bill.PaymentOption', @bill.TotalAmount)"
+                                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition">
+                                    💳 Pay Now
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+                installNo++;
+            }
+
+            <!-- Progress summary -->
+            @{
+                int paidCount = Model.ExistingPayments.Count(p => p.PaymentStatus == "Paid");
+                decimal paidAmount = Model.Installments
+                    .Where(b => Model.ExistingPayments.Any(p => p.BillId == b.BillId && p.PaymentStatus == "Paid"))
+                    .Sum(b => b.TotalAmount);
+                int pct = Model.TotalAmount > 0 ? (int)(paidAmount * 100 / Model.TotalAmount) : 0;
+            }
+            <div class="p-5 bg-slate-50 border-t border-slate-200">
+                <div class="flex items-center justify-between mb-2 text-sm">
+                    <span class="text-slate-600 font-medium">Payment Progress</span>
+                    <span class="font-bold text-slate-800">৳ @paidAmount.ToString("N0") / ৳ @Model.TotalAmount.ToString("N0")</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                    <div class="h-3 rounded-full bg-emerald-500 transition-all" style="width: @pct%"></div>
+                </div>
+                <div class="text-xs text-slate-500 mt-1">@paidCount of @Model.Installments.Count installment(s) paid (@pct%)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div id="payModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-4 p-8">
+        <h2 class="text-xl font-extrabold text-blue-900 mb-1">Record Payment</h2>
+        <p id="modalSubtitle" class="text-sm text-gray-500 mb-6"></p>
+
+        <form asp-action="MakePayment" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="modalBillId" name="billId" />
+            <input type="hidden" name="studentId" value="@Model.Student?.StudentId" />
+            <input type="hidden" name="semesterId" value="@Model.Semester?.SemesterId" />
+
+            <!-- Amount (read-only display) -->
+            <div class="mb-4">
+                <label class="form-label-tw">Amount (BDT)</label>
+                <div id="modalAmount" class="text-2xl font-black text-blue-700"></div>
+            </div>
+
+            <!-- Bank Selection -->
+            <div class="mb-4">
+                <label class="form-label-tw" for="bankSelect">Select Bank / Payment Method</label>
+                <select id="bankSelect" name="bank" class="form-input-tw" required>
+                    <option value="">— Choose Bank —</option>
+                    @foreach (var b in banks)
+                    {
+                        <option value="@b">@b</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Transaction Reference -->
+            <div class="mb-6">
+                <label class="form-label-tw" for="txnRef">Transaction Reference No.</label>
+                <input id="txnRef" name="transactionRef" type="text" class="form-input-tw"
+                       placeholder="e.g. TRX20261124001" required />
+                <span class="text-xs text-gray-400 mt-1 block">Enter the reference number from your bank receipt.</span>
+            </div>
+
+            <div class="flex gap-3">
+                <button type="submit" class="btn-primary-tw flex-1 justify-center">
+                    ✅ Confirm Payment
+                </button>
+                <button type="button" onclick="closePayModal()" class="btn-secondary-tw flex-1 justify-center">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openPayModal(billId, label, amount) {
+        document.getElementById('modalBillId').value = billId;
+        document.getElementById('modalSubtitle').textContent = label;
+        document.getElementById('modalAmount').textContent = '৳ ' + Number(amount).toLocaleString();
+        document.getElementById('payModal').classList.remove('hidden');
+    }
+    function closePayModal() {
+        document.getElementById('payModal').classList.add('hidden');
+    }
+    // Close modal on background click
+    document.getElementById('payModal').addEventListener('click', function(e) {
+        if (e.target === this) closePayModal();
+    });
+</script>

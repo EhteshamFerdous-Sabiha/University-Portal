@@ -1,0 +1,48 @@
+@model DbExample.Data.Entities.Semester
+
+@{
+    ViewData["Title"] = "Add Semester";
+}
+
+<div class="max-w-md mx-auto">
+    <a asp-action="Semesters" class="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline mb-6">
+        ← Back to Semesters
+    </a>
+
+    <div class="card-tw">
+        <h2 class="text-2xl font-bold text-blue-900 mb-6">➕ Add New Semester</h2>
+
+        <form asp-action="CreateSemester" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="val-summary"></div>
+
+            <div class="mb-4">
+                <label asp-for="semesterName" class="form-label-tw">Semester Name <span class="text-rose-500">*</span></label>
+                <input asp-for="semesterName" class="form-input-tw" placeholder="e.g. Spring 2026-2027" required />
+                <span asp-validation-for="semesterName" class="validation-msg"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="AcademicYearId" class="form-label-tw">Academic Year <span class="text-rose-500">*</span></label>
+                <input asp-for="AcademicYearId" type="number" class="form-input-tw" placeholder="2026" required />
+                <span asp-validation-for="AcademicYearId" class="validation-msg"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div>
+                    <label asp-for="StartDate" class="form-label-tw">Start Date <span class="text-rose-500">*</span></label>
+                    <input asp-for="StartDate" type="date" class="form-input-tw" required />
+                </div>
+                <div>
+                    <label asp-for="EndDate" class="form-label-tw">End Date <span class="text-rose-500">*</span></label>
+                    <input asp-for="EndDate" type="date" class="form-input-tw" required />
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button type="submit" class="btn-success-tw">💾 Save Semester</button>
+                <a asp-action="Semesters" class="btn-secondary-tw">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
